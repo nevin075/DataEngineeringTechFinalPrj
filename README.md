@@ -40,8 +40,33 @@ cp .env.example .env
 
 ## Running
 
-_To be added._
+The PostgreSQL server and Spark cluster from Project 2 must be running
+first, because this stack joins their Docker network
+(`data430-project2_default`):
+
+```powershell
+# In the Project 2 folder
+docker compose up -d postgres spark-master spark-worker
+
+# In this folder
+docker compose build
+docker compose up -d
+docker compose ps
+```
 
 ## Verifying
 
-_To be added._
+```powershell
+# Through both proxies (gateway -> sidecar -> app)
+curl.exe -s http://localhost:10000/health
+curl.exe -s http://localhost:10000/api/tables
+
+# Through the sidecar only
+curl.exe -s http://localhost:15001/api/tables
+
+# Gateway's view of its upstreams
+curl.exe -s http://localhost:9901/clusters | Select-String health_flags
+
+# Access logs from both proxies
+docker compose logs gateway sidecar1
+```

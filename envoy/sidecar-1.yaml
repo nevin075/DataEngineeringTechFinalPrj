@@ -35,6 +35,14 @@ static_resources:
                 codec_type: AUTO
                 access_log:
                   - name: envoy.access_loggers.stdout
+                    # Skip the gateway's health checks (user agent Envoy/HC),
+                    # which would otherwise add a line every 5 seconds.
+                    filter:
+                      header_filter:
+                        header:
+                          name: user-agent
+                          string_match: { exact: "Envoy/HC" }
+                          invert_match: true
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
                       log_format:

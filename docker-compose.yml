@@ -26,6 +26,20 @@ x-backend-env: &backend-env
   SPARK_MASTER_UI: http://spark-master:8080
 
 services:
+  # ---------------------------------------------------------------- gateway
+  # The only client-facing port is 10000. Admin stays on the host's loopback.
+  gateway:
+    <<: *envoy
+    hostname: gateway
+    command: ["-c", "/etc/envoy/gateway.yaml"]
+    volumes:
+      - ./envoy/gateway.yaml:/etc/envoy/gateway.yaml:ro
+    ports:
+      - "10000:10000"             # clients
+      - "127.0.0.1:9901:9901"     # admin
+    depends_on:
+      - sidecar1
+
   # ---------------------------------------------------------------- instance 1
   # The sidecar owns the network identity. Its admin port is published on the
   # host's loopback only: the admin interface has no authentication.
