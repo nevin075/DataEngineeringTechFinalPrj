@@ -1,0 +1,7 @@
+# Test dependencies (run on the host, not in Docker):
+#     pip install -r tests/requirements.txt
+#     python -m pytest tests -v
+pytest>=8
+httpx>=0.27
+fastapi>=0.110
+asyncpg>=0.29
