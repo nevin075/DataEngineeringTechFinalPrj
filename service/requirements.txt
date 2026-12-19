@@ -1,0 +1,6 @@
+# PySpark is NOT listed here: the Docker image is built on the Project 2
+# image, which already has PySpark 3.5 matching the Spark cluster. Installing
+# a second copy could break the version match between driver and workers.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+asyncpg>=0.29
