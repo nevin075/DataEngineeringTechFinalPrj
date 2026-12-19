@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Generated data and load test output
+load/results/*.raw
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
