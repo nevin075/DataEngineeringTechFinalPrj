@@ -1,0 +1,19 @@
+# Retried request: 503 retried 3 times, flag URX (retry limit exceeded)
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+> GET http://localhost:10000/api/fail?code=503   (x-request-id: evidence-retry, took 0.12 s)
+  HTTP/1.1 503 Service Unavailable
+  content-type: application/json
+  x-backend-instance: instance-2
+  x-envoy-attempt-count: 4
+  {"error":"deliberate failure","code":503,"instance":"instance-2"}
+
+## access log lines (gateway and sidecars)
+
+sidecar1-1  | {"response_flags":"-","path":"/api/fail?code=503","start_time":"2026-12-19T20:20:08.494Z","upstream_host":"127.0.0.1:8000","request_id":"evidence-retry","upstream_service_time_ms":"1","duration_ms":1,"sidecar":"instance-1","response_code":503,"method":"GET"}
+sidecar2-1  | {"request_id":"evidence-retry","upstream_service_time_ms":"0","upstream_host":"127.0.0.1:8001","start_time":"2026-12-19T20:20:08.497Z","method":"GET","response_flags":"-","duration_ms":1,"response_code":503,"path":"/api/fail?code=503","sidecar":"instance-2"}
+sidecar2-1  | {"sidecar":"instance-2","request_id":"evidence-retry","method":"GET","response_flags":"-","duration_ms":1,"response_code":503,"upstream_host":"127.0.0.1:8001","path":"/api/fail?code=503","start_time":"2026-12-19T20:20:08.501Z","upstream_service_time_ms":"0"}
+sidecar2-1  | {"path":"/api/fail?code=503","response_flags":"-","method":"GET","sidecar":"instance-2","start_time":"2026-12-19T20:20:08.589Z","duration_ms":0,"upstream_service_time_ms":"0","response_code":503,"request_id":"evidence-retry","upstream_host":"127.0.0.1:8001"}
+gateway-1   | {"path":"/api/fail?code=503","proxy":"gateway","duration_ms":96,"method":"GET","backend_instance":"instance-2","response_flags":"URX","request_id":"evidence-retry","response_code":503,"protocol":"HTTP/1.1","start_time":"2026-12-19T20:20:08.494Z","upstream_host":"172.19.0.9:15002","attempts":4,"upstream_cluster":"backend_cluster"}

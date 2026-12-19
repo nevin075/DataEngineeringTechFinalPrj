@@ -1,0 +1,65 @@
+# Rate limiter: token bucket of 100/s, excess requests get 429 (flag RL)
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+> hey -n 500 -c 50 http://gateway:10000/api/tables
+
+Summary:
+  Total:	0.0751 secs
+  Slowest:	0.0687 secs
+  Fastest:	0.0002 secs
+  Average:	0.0062 secs
+  Requests/sec:	6653.5634
+  
+  Total data:	17560 bytes
+  Size/request:	35 bytes
+
+Response time histogram:
+  0.000 [1]	|
+  0.007 [394]	|ΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûá
+  0.014 [8]	|Γûá
+  0.021 [30]	|ΓûáΓûáΓûá
+  0.028 [28]	|ΓûáΓûáΓûá
+  0.034 [11]	|Γûá
+  0.041 [10]	|Γûá
+  0.048 [9]	|Γûá
+  0.055 [2]	|
+  0.062 [2]	|
+  0.069 [5]	|Γûá
+
+
+Latency distribution:
+  10% in 0.0003 secs
+  25% in 0.0003 secs
+  50% in 0.0004 secs
+  75% in 0.0007 secs
+  90% in 0.0240 secs
+  95% in 0.0354 secs
+  99% in 0.0619 secs
+
+Details (average, fastest, slowest):
+  DNS+dialup:	0.0002 secs, 0.0002 secs, 0.0687 secs
+  DNS-lookup:	0.0001 secs, 0.0000 secs, 0.0022 secs
+  req write:	0.0000 secs, 0.0000 secs, 0.0011 secs
+  resp wait:	0.0056 secs, 0.0002 secs, 0.0660 secs
+  resp read:	0.0003 secs, 0.0000 secs, 0.0037 secs
+
+Status code distribution:
+  [200]	107 responses
+  [429]	393 responses
+
+
+
+
+## log line counts
+
+  393 x gateway-1  status=429  flags=RL
+  107 x gateway-1  status=200  flags=-
+   55 x sidecar1-1  status=200  flags=-
+   52 x sidecar2-1  status=200  flags=-
+
+## one sample line per response flag
+
+sidecar1-1  | {"request_id":"evidence-rate-limit","start_time":"2026-12-19T20:20:46.606Z","sidecar":"instance-1","upstream_host":"127.0.0.1:8000","duration_ms":9,"method":"GET","response_code":200,"response_flags":"-","upstream_service_time_ms":"8","path":"/api/tables"}
+gateway-1   | {"start_time":"2026-12-19T20:20:46.648Z","protocol":"HTTP/1.1","path":"/api/tables","response_flags":"RL","response_code":429,"proxy":"gateway","duration_ms":0,"upstream_host":null,"upstream_cluster":"backend_cluster","method":"GET","attempts":0,"request_id":"evidence-rate-limit","backend_instance":null}

@@ -1,0 +1,89 @@
+# Instance 2 killed: clients still get 200; a request that reaches the dead instance is retried on instance 1 (attempts 2)
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+> docker compose stop sidecar2   (instance 2 unreachable)
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-1, took 2.05 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-2, took 0.02 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-3, took 0.02 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-4, took 0.02 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-5, took 0.02 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-6, took 2.03 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-7, took 2.04 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-8, took 2.05 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-9, took 2.03 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-10, took 0.04 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-11, took 2.04 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-12, took 2.04 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-13, took 2.05 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-14, took 2.04 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-15, took 0.02 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-16, took 0.02 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-17, took 0.02 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-18, took 0.02 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-19, took 0.13 s)
+  HTTP/1.1 200 OK
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-failover-20, took 0.02 s)
+  HTTP/1.1 200 OK
+
+## access log lines (gateway and sidecars)
+
+sidecar1-1  | {"response_flags":"-","duration_ms":1,"upstream_service_time_ms":"1","start_time":"2026-12-19T20:21:04.175Z","method":"GET","request_id":"evidence-failover-1","path":"/api/tables","upstream_host":"127.0.0.1:8000","sidecar":"instance-1","response_code":200}
+sidecar1-1  | {"path":"/api/tables","method":"GET","upstream_service_time_ms":"1","upstream_host":"127.0.0.1:8000","response_flags":"-","sidecar":"instance-1","duration_ms":1,"start_time":"2026-12-19T20:21:04.201Z","response_code":200,"request_id":"evidence-failover-2"}
+sidecar1-1  | {"duration_ms":1,"request_id":"evidence-failover-3","sidecar":"instance-1","start_time":"2026-12-19T20:21:04.223Z","response_code":200,"upstream_host":"127.0.0.1:8000","upstream_service_time_ms":"1","method":"GET","path":"/api/tables","response_flags":"-"}
+sidecar1-1  | {"method":"GET","request_id":"evidence-failover-4","path":"/api/tables","response_code":200,"duration_ms":1,"response_flags":"-","start_time":"2026-12-19T20:21:04.245Z","upstream_host":"127.0.0.1:8000","sidecar":"instance-1","upstream_service_time_ms":"1"}
+sidecar1-1  | {"request_id":"evidence-failover-5","response_code":200,"upstream_host":"127.0.0.1:8000","path":"/api/tables","method":"GET","upstream_service_time_ms":"1","start_time":"2026-12-19T20:21:04.267Z","sidecar":"instance-1","response_flags":"-","duration_ms":1}
+sidecar1-1  | {"path":"/api/tables","response_flags":"-","request_id":"evidence-failover-6","upstream_service_time_ms":"1","sidecar":"instance-1","method":"GET","response_code":200,"start_time":"2026-12-19T20:21:06.298Z","duration_ms":1,"upstream_host":"127.0.0.1:8000"}
+sidecar1-1  | {"upstream_host":"127.0.0.1:8000","response_flags":"-","method":"GET","upstream_service_time_ms":"1","path":"/api/tables","duration_ms":1,"sidecar":"instance-1","start_time":"2026-12-19T20:21:08.339Z","request_id":"evidence-failover-7","response_code":200}
+sidecar1-1  | {"upstream_host":"127.0.0.1:8000","response_code":200,"path":"/api/tables","start_time":"2026-12-19T20:21:10.393Z","request_id":"evidence-failover-8","response_flags":"-","sidecar":"instance-1","method":"GET","duration_ms":1,"upstream_service_time_ms":"1"}
+sidecar1-1  | {"method":"GET","path":"/api/tables","duration_ms":1,"upstream_host":"127.0.0.1:8000","request_id":"evidence-failover-9","upstream_service_time_ms":"1","response_code":200,"sidecar":"instance-1","start_time":"2026-12-19T20:21:12.422Z","response_flags":"-"}
+sidecar1-1  | {"method":"GET","duration_ms":1,"sidecar":"instance-1","response_code":200,"start_time":"2026-12-19T20:21:12.464Z","response_flags":"-","path":"/api/tables","upstream_host":"127.0.0.1:8000","upstream_service_time_ms":"1","request_id":"evidence-failover-10"}
+sidecar1-1  | {"request_id":"evidence-failover-11","method":"GET","duration_ms":1,"response_flags":"-","sidecar":"instance-1","start_time":"2026-12-19T20:21:14.508Z","response_code":200,"upstream_service_time_ms":"1","path":"/api/tables","upstream_host":"127.0.0.1:8000"}
+sidecar1-1  | {"duration_ms":1,"response_flags":"-","method":"GET","start_time":"2026-12-19T20:21:16.545Z","upstream_host":"127.0.0.1:8000","response_code":200,"path":"/api/tables","sidecar":"instance-1","request_id":"evidence-failover-12","upstream_service_time_ms":"1"}
+sidecar1-1  | {"response_code":200,"upstream_service_time_ms":"1","sidecar":"instance-1","upstream_host":"127.0.0.1:8000","request_id":"evidence-failover-13","path":"/api/tables","start_time":"2026-12-19T20:21:18.594Z","duration_ms":1,"response_flags":"-","method":"GET"}
+sidecar1-1  | {"start_time":"2026-12-19T20:21:20.636Z","upstream_service_time_ms":"1","sidecar":"instance-1","method":"GET","upstream_host":"127.0.0.1:8000","request_id":"evidence-failover-14","response_flags":"-","path":"/api/tables","duration_ms":2,"response_code":200}
+sidecar1-1  | {"upstream_service_time_ms":"1","request_id":"evidence-failover-15","sidecar":"instance-1","duration_ms":1,"response_flags":"-","path":"/api/tables","upstream_host":"127.0.0.1:8000","response_code":200,"start_time":"2026-12-19T20:21:20.662Z","method":"GET"}
+sidecar1-1  | {"request_id":"evidence-failover-16","path":"/api/tables","response_flags":"-","sidecar":"instance-1","upstream_host":"127.0.0.1:8000","start_time":"2026-12-19T20:21:20.684Z","upstream_service_time_ms":"1","method":"GET","duration_ms":1,"response_code":200}
+sidecar1-1  | {"sidecar":"instance-1","request_id":"evidence-failover-17","path":"/api/tables","start_time":"2026-12-19T20:21:20.706Z","upstream_service_time_ms":"1","method":"GET","upstream_host":"127.0.0.1:8000","response_code":200,"duration_ms":1,"response_flags":"-"}
+sidecar1-1  | {"response_code":200,"sidecar":"instance-1","upstream_service_time_ms":"1","response_flags":"-","method":"GET","upstream_host":"127.0.0.1:8000","path":"/api/tables","duration_ms":1,"request_id":"evidence-failover-18","start_time":"2026-12-19T20:21:20.727Z"}
+sidecar1-1  | {"upstream_service_time_ms":"1","path":"/api/tables","start_time":"2026-12-19T20:21:20.862Z","duration_ms":1,"sidecar":"instance-1","request_id":"evidence-failover-19","response_flags":"-","method":"GET","upstream_host":"127.0.0.1:8000","response_code":200}
+sidecar1-1  | {"upstream_host":"127.0.0.1:8000","method":"GET","path":"/api/tables","upstream_service_time_ms":"1","sidecar":"instance-1","start_time":"2026-12-19T20:21:20.883Z","response_code":200,"response_flags":"-","duration_ms":1,"request_id":"evidence-failover-20"}
+gateway-1   | {"attempts":2,"path":"/api/tables","request_id":"evidence-failover-1","start_time":"2026-12-19T20:21:02.155Z","upstream_host":"172.19.0.7:15001","response_code":200,"proxy":"gateway","response_flags":"-","protocol":"HTTP/1.1","upstream_cluster":"backend_cluster","backend_instance":"instance-1","method":"GET","duration_ms":2022}
+gateway-1   | {"response_flags":"-","upstream_cluster":"backend_cluster","start_time":"2026-12-19T20:21:04.201Z","protocol":"HTTP/1.1","duration_ms":1,"path":"/api/tables","request_id":"evidence-failover-2","method":"GET","attempts":1,"proxy":"gateway","backend_instance":"instance-1","response_code":200,"upstream_host":"172.19.0.7:15001"}
+gateway-1   | {"upstream_host":"172.19.0.7:15001","method":"GET","upstream_cluster":"backend_cluster","response_code":200,"duration_ms":1,"proxy":"gateway","protocol":"HTTP/1.1","backend_instance":"instance-1","path":"/api/tables","response_flags":"-","start_time":"2026-12-19T20:21:04.223Z","attempts":1,"request_id":"evidence-failover-3"}
+gateway-1   | {"method":"GET","request_id":"evidence-failover-4","backend_instance":"instance-1","path":"/api/tables","upstream_cluster":"backend_cluster","response_flags":"-","response_code":200,"duration_ms":1,"proxy":"gateway","start_time":"2026-12-19T20:21:04.245Z","protocol":"HTTP/1.1","upstream_host":"172.19.0.7:15001","attempts":1}
+gateway-1   | {"response_flags":"-","protocol":"HTTP/1.1","duration_ms":1,"attempts":1,"upstream_host":"172.19.0.7:15001","response_code":200,"upstream_cluster":"backend_cluster","path":"/api/tables","method":"GET","proxy":"gateway","backend_instance":"instance-1","start_time":"2026-12-19T20:21:04.267Z","request_id":"evidence-failover-5"}
+gateway-1   | {"response_code":200,"backend_instance":"instance-1","proxy":"gateway","path":"/api/tables","upstream_cluster":"backend_cluster","request_id":"evidence-failover-6","method":"GET","start_time":"2026-12-19T20:21:04.289Z","upstream_host":"172.19.0.7:15001","protocol":"HTTP/1.1","attempts":2,"response_flags":"-","duration_ms":2012}
+gateway-1   | {"response_code":200,"backend_instance":"instance-1","duration_ms":2018,"upstream_host":"172.19.0.7:15001","upstream_cluster":"backend_cluster","response_flags":"-","proxy":"gateway","attempts":2,"method":"GET","protocol":"HTTP/1.1","request_id":"evidence-failover-7","start_time":"2026-12-19T20:21:06.322Z","path":"/api/tables"}
+gateway-1   | {"protocol":"HTTP/1.1","duration_ms":2031,"path":"/api/tables","proxy":"gateway","response_code":200,"upstream_host":"172.19.0.7:15001","method":"GET","backend_instance":"instance-1","request_id":"evidence-failover-8","upstream_cluster":"backend_cluster","attempts":2,"response_flags":"-","start_time":"2026-12-19T20:21:08.364Z"}
+gateway-1   | {"backend_instance":"instance-1","duration_ms":2006,"response_code":200,"request_id":"evidence-failover-9","path":"/api/tables","attempts":2,"upstream_cluster":"backend_cluster","protocol":"HTTP/1.1","proxy":"gateway","response_flags":"-","start_time":"2026-12-19T20:21:10.418Z","upstream_host":"172.19.0.7:15001","method":"GET"}
+gateway-1   | {"protocol":"HTTP/1.1","attempts":1,"proxy":"gateway","upstream_cluster":"backend_cluster","duration_ms":1,"response_code":200,"request_id":"evidence-failover-10","upstream_host":"172.19.0.7:15001","start_time":"2026-12-19T20:21:12.464Z","backend_instance":"instance-1","path":"/api/tables","response_flags":"-","method":"GET"}
+gateway-1   | {"method":"GET","backend_instance":"instance-1","response_code":200,"upstream_host":"172.19.0.7:15001","response_flags":"-","protocol":"HTTP/1.1","path":"/api/tables","request_id":"evidence-failover-11","duration_ms":2024,"upstream_cluster":"backend_cluster","start_time":"2026-12-19T20:21:12.486Z","proxy":"gateway","attempts":2}
+gateway-1   | {"start_time":"2026-12-19T20:21:14.534Z","path":"/api/tables","response_flags":"-","upstream_cluster":"backend_cluster","protocol":"HTTP/1.1","attempts":2,"response_code":200,"request_id":"evidence-failover-12","method":"GET","upstream_host":"172.19.0.7:15001","duration_ms":2013,"proxy":"gateway","backend_instance":"instance-1"}
+gateway-1   | {"upstream_cluster":"backend_cluster","request_id":"evidence-failover-13","start_time":"2026-12-19T20:21:16.570Z","proxy":"gateway","duration_ms":2025,"attempts":2,"method":"GET","response_flags":"-","backend_instance":"instance-1","response_code":200,"protocol":"HTTP/1.1","upstream_host":"172.19.0.7:15001","path":"/api/tables"}
+gateway-1   | {"proxy":"gateway","backend_instance":"instance-1","request_id":"evidence-failover-14","attempts":2,"path":"/api/tables","upstream_host":"172.19.0.7:15001","upstream_cluster":"backend_cluster","duration_ms":2019,"protocol":"HTTP/1.1","response_code":200,"response_flags":"-","start_time":"2026-12-19T20:21:18.618Z","method":"GET"}
+gateway-1   | {"upstream_host":"172.19.0.7:15001","request_id":"evidence-failover-15","response_code":200,"protocol":"HTTP/1.1","upstream_cluster":"backend_cluster","backend_instance":"instance-1","attempts":1,"start_time":"2026-12-19T20:21:20.662Z","duration_ms":1,"proxy":"gateway","response_flags":"-","path":"/api/tables","method":"GET"}
+gateway-1   | {"duration_ms":1,"request_id":"evidence-failover-16","backend_instance":"instance-1","method":"GET","upstream_cluster":"backend_cluster","path":"/api/tables","protocol":"HTTP/1.1","upstream_host":"172.19.0.7:15001","response_code":200,"attempts":1,"start_time":"2026-12-19T20:21:20.683Z","response_flags":"-","proxy":"gateway"}
+gateway-1   | {"proxy":"gateway","response_flags":"-","upstream_host":"172.19.0.7:15001","start_time":"2026-12-19T20:21:20.706Z","protocol":"HTTP/1.1","method":"GET","duration_ms":1,"attempts":1,"response_code":200,"upstream_cluster":"backend_cluster","request_id":"evidence-failover-17","path":"/api/tables","backend_instance":"instance-1"}
+gateway-1   | {"protocol":"HTTP/1.1","upstream_cluster":"backend_cluster","request_id":"evidence-failover-18","response_flags":"-","start_time":"2026-12-19T20:21:20.727Z","upstream_host":"172.19.0.7:15001","proxy":"gateway","path":"/api/tables","duration_ms":1,"method":"GET","response_code":200,"attempts":1,"backend_instance":"instance-1"}
+gateway-1   | {"method":"GET","proxy":"gateway","duration_ms":1,"upstream_cluster":"backend_cluster","path":"/api/tables","backend_instance":"instance-1","response_code":200,"upstream_host":"172.19.0.7:15001","response_flags":"-","attempts":1,"request_id":"evidence-failover-19","start_time":"2026-12-19T20:21:20.862Z","protocol":"HTTP/1.1"}
+gateway-1   | {"response_code":200,"upstream_host":"172.19.0.7:15001","attempts":1,"duration_ms":1,"response_flags":"-","backend_instance":"instance-1","path":"/api/tables","method":"GET","protocol":"HTTP/1.1","proxy":"gateway","start_time":"2026-12-19T20:21:20.883Z","request_id":"evidence-failover-20","upstream_cluster":"backend_cluster"}

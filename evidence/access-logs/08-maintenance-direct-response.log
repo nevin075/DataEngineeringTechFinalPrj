@@ -1,0 +1,13 @@
+# Bonus: direct_response maintenance page, no backend involved
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+> GET http://localhost:10000/maintenance   (x-request-id: evidence-maintenance, took 0.02 s)
+  HTTP/1.1 503 Service Unavailable
+  content-type: application/json
+  {"status":"maintenance","detail":"The Data API is down for planned maintenance."}
+
+## access log lines (gateway and sidecars)
+
+gateway-1   | {"method":"GET","attempts":0,"backend_instance":null,"path":"/maintenance","response_code":503,"proxy":"gateway","response_flags":"-","request_id":"evidence-maintenance","upstream_host":null,"duration_ms":0,"protocol":"HTTP/1.1","upstream_cluster":null,"start_time":"2026-12-19T20:20:23.683Z"}

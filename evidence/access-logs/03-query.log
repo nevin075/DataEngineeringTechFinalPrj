@@ -1,0 +1,16 @@
+# Read-only SQL query through both proxies
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+> POST http://localhost:10000/api/query   (x-request-id: evidence-query, took 0.15 s)
+  HTTP/1.1 200 OK
+  content-type: application/json
+  x-backend-instance: instance-2
+  x-envoy-attempt-count: 1
+  {"columns":["customer_type","customers"],"row_count":3,"truncated":false,"row_limit":1000,"rows":[{"customer_type":"Regular","customers":70153},{"customer_type":"Premium","customers":21715},{"customer_type":"VIP","customers":7801}]}
+
+## access log lines (gateway and sidecars)
+
+sidecar2-1  | {"response_code":200,"start_time":"2026-12-19T20:20:08.342Z","duration_ms":129,"request_id":"evidence-query","path":"/api/query","sidecar":"instance-2","response_flags":"-","upstream_host":"127.0.0.1:8001","method":"POST","upstream_service_time_ms":"129"}
+gateway-1   | {"proxy":"gateway","path":"/api/query","method":"POST","upstream_cluster":"backend_cluster","upstream_host":"172.19.0.9:15002","protocol":"HTTP/1.1","attempts":1,"response_code":200,"duration_ms":130,"backend_instance":"instance-2","request_id":"evidence-query","response_flags":"-","start_time":"2026-12-19T20:20:08.341Z"}

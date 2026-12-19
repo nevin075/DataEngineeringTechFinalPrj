@@ -1,0 +1,16 @@
+# Successful request through gateway and sidecar
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+> GET http://localhost:10000/api/tables/customers/schema   (x-request-id: evidence-success, took 0.03 s)
+  HTTP/1.1 200 OK
+  content-type: application/json
+  x-backend-instance: instance-2
+  x-envoy-attempt-count: 1
+  {"schema":"public","table":"customers","columns":[{"name":"customer_id","type":"integer","nullable":false},{"name":"first_name","type":"character varying","nullable":false},{"name":"last_name","type":"character varying","nullable":false},{"name":"email","type":"character varying","nullable":true},{"name":"phone","type":"character varying","nullable":true},{"name":"city","type":"character varying","nullable":false},{"name":"registration_date","type":"date","nullable":true},{"name":"customer_type","type":"character varying","nullable":false},{"name":"dq_flags","type":"text","nullable":true},{"name":"loaded_at","type":"timestamp without time zone","nullable":false}]}
+
+## access log lines (gateway and sidecars)
+
+sidecar2-1  | {"response_code":200,"request_id":"evidence-success","start_time":"2026-12-19T20:20:08.290Z","upstream_service_time_ms":"6","sidecar":"instance-2","path":"/api/tables/customers/schema","method":"GET","response_flags":"-","duration_ms":7,"upstream_host":"127.0.0.1:8001"}
+gateway-1   | {"response_flags":"-","protocol":"HTTP/1.1","upstream_host":"172.19.0.9:15002","backend_instance":"instance-2","duration_ms":7,"proxy":"gateway","path":"/api/tables/customers/schema","response_code":200,"request_id":"evidence-success","attempts":1,"start_time":"2026-12-19T20:20:08.290Z","method":"GET","upstream_cluster":"backend_cluster"}

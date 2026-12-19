@@ -1,0 +1,16 @@
+# Gateway timeout: 3 tries x 5 s per-try timeout, then 504 at 15 s, flag UT
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+> GET http://localhost:10000/api/slow?seconds=20   (x-request-id: evidence-timeout, took 15.02 s)
+  HTTP/1.1 504 Gateway Timeout
+  x-envoy-attempt-count: 3
+  content-type: text/plain
+
+## access log lines (gateway and sidecars)
+
+sidecar1-1  | {"upstream_service_time_ms":null,"request_id":"evidence-timeout","path":"/api/slow?seconds=20","upstream_host":"127.0.0.1:8000","duration_ms":4999,"response_flags":"DC","response_code":0,"sidecar":"instance-1","start_time":"2026-12-19T20:20:08.635Z","method":"GET"}
+sidecar2-1  | {"path":"/api/slow?seconds=20","upstream_host":"127.0.0.1:8001","request_id":"evidence-timeout","response_flags":"DC","upstream_service_time_ms":null,"response_code":0,"method":"GET","sidecar":"instance-2","start_time":"2026-12-19T20:20:13.641Z","duration_ms":5001}
+sidecar2-1  | {"sidecar":"instance-2","method":"GET","request_id":"evidence-timeout","response_flags":"DC","path":"/api/slow?seconds=20","response_code":0,"upstream_host":"127.0.0.1:8001","upstream_service_time_ms":null,"duration_ms":4964,"start_time":"2026-12-19T20:20:18.671Z"}
+gateway-1   | {"response_code":504,"backend_instance":null,"start_time":"2026-12-19T20:20:08.635Z","response_flags":"UT","path":"/api/slow?seconds=20","duration_ms":15000,"request_id":"evidence-timeout","protocol":"HTTP/1.1","proxy":"gateway","attempts":3,"method":"GET","upstream_cluster":"backend_cluster","upstream_host":"172.19.0.9:15002"}

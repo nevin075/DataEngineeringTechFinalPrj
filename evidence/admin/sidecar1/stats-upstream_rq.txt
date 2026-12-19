@@ -1,0 +1,45 @@
+cluster.local_app.external.upstream_rq_200: 720
+cluster.local_app.external.upstream_rq_2xx: 720
+cluster.local_app.external.upstream_rq_503: 15
+cluster.local_app.external.upstream_rq_5xx: 15
+cluster.local_app.external.upstream_rq_completed: 735
+cluster.local_app.internal.upstream_rq_200: 241
+cluster.local_app.internal.upstream_rq_202: 4
+cluster.local_app.internal.upstream_rq_2xx: 245
+cluster.local_app.internal.upstream_rq_400: 1
+cluster.local_app.internal.upstream_rq_4xx: 1
+cluster.local_app.internal.upstream_rq_503: 4
+cluster.local_app.internal.upstream_rq_5xx: 4
+cluster.local_app.internal.upstream_rq_completed: 250
+cluster.local_app.upstream_rq_0rtt: 0
+cluster.local_app.upstream_rq_200: 961
+cluster.local_app.upstream_rq_202: 4
+cluster.local_app.upstream_rq_2xx: 965
+cluster.local_app.upstream_rq_400: 1
+cluster.local_app.upstream_rq_4xx: 1
+cluster.local_app.upstream_rq_503: 19
+cluster.local_app.upstream_rq_5xx: 19
+cluster.local_app.upstream_rq_active: 0
+cluster.local_app.upstream_rq_cancelled: 0
+cluster.local_app.upstream_rq_completed: 985
+cluster.local_app.upstream_rq_maintenance_mode: 0
+cluster.local_app.upstream_rq_max_duration_reached: 0
+cluster.local_app.upstream_rq_pending_active: 0
+cluster.local_app.upstream_rq_pending_failure_eject: 1
+cluster.local_app.upstream_rq_pending_overflow: 0
+cluster.local_app.upstream_rq_pending_total: 609
+cluster.local_app.upstream_rq_per_try_idle_timeout: 0
+cluster.local_app.upstream_rq_per_try_timeout: 0
+cluster.local_app.upstream_rq_retry: 0
+cluster.local_app.upstream_rq_retry_backoff_exponential: 0
+cluster.local_app.upstream_rq_retry_backoff_ratelimited: 0
+cluster.local_app.upstream_rq_retry_limit_exceeded: 0
+cluster.local_app.upstream_rq_retry_overflow: 0
+cluster.local_app.upstream_rq_retry_success: 0
+cluster.local_app.upstream_rq_rx_reset: 0
+cluster.local_app.upstream_rq_timeout: 0
+cluster.local_app.upstream_rq_total: 989
+cluster.local_app.upstream_rq_tx_reset: 0
+cluster.local_app.external.upstream_rq_time: P0(3,2) P25(3.025,3.0162417763157894) P50(3.05,3.0458059210526316) P75(3.075,3.075370065789474) P90(3.09,3.093108552631579) P95(3.095,3.0990213815789476) P99(3.099,6.040499999999997) P99.5(3.0995,8.020249999999999) P99.9(3.0999,45.28099999999995) P100(3.1,46)
+cluster.local_app.internal.upstream_rq_time: P0(nan,0) P25(nan,1.0632978723404256) P50(nan,15.333333333333334) P75(nan,242.5) P90(nan,3035.897435897436) P95(nan,3067.948717948718) P99(nan,3093.5897435897436) P99.5(nan,3096.7948717948716) P99.9(nan,3099.3589743589746) P100(nan,3100)
+cluster.local_app.upstream_rq_time: P0(3,0) P25(3.025,3.009697217675941) P50(3.05,3.0493453355155484) P75(3.075,3.0889934533551555) P90(3.09,39.10000000000002) P95(3.095,256.54999999999995) P99(3.099,3075.153846153846) P99.5(3.0995,3087.576923076923) P99.9(3.0999,3097.5153846153844) P100(3.1,3100)

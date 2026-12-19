@@ -1,0 +1,17 @@
+# Dead backend: gateway 503 with flag UH (no healthy upstream); sidecar 503 with flag UF (connection refused)
+# captured 2026-12-19 15:22:13 -05:00
+
+## requests and responses
+
+> docker compose stop backend1 backend2   (unhealthy after 1.6 s / 2.1 s)
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-dead-backend, took 0.02 s)
+  HTTP/1.1 503 Service Unavailable
+  content-type: text/plain
+> GET http://localhost:15001/api/tables   (x-request-id: evidence-dead-sidecar-only, took 0.02 s)
+  HTTP/1.1 503 Service Unavailable
+  content-type: text/plain
+
+## access log lines (gateway and sidecars)
+
+sidecar1-1  | {"path":"/api/tables","upstream_service_time_ms":null,"duration_ms":0,"request_id":"evidence-dead-sidecar-only","response_code":503,"upstream_host":"127.0.0.1:8000","sidecar":"instance-1","response_flags":"UF","start_time":"2026-12-19T20:21:41.607Z","method":"GET"}
+gateway-1   | {"protocol":"HTTP/1.1","response_flags":"UH","start_time":"2026-12-19T20:21:41.587Z","attempts":0,"upstream_cluster":"backend_cluster","request_id":"evidence-dead-backend","response_code":503,"path":"/api/tables","proxy":"gateway","upstream_host":null,"backend_instance":null,"duration_ms":0,"method":"GET"}

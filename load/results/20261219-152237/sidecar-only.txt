@@ -1,0 +1,52 @@
+# scenario:    sidecar-only
+# url:         http://sidecar1:15001/api/tables/orders/schema
+# started:     2026-12-19 15:23:18 -05:00
+# hey options: -z 20s -c 10 -q 8  (target 80 req/s)
+# note: PostgreSQL and Spark are shared; compare medians and p95, not single runs.
+
+
+Summary:
+  Total:	20.0116 secs
+  Slowest:	0.0210 secs
+  Fastest:	0.0056 secs
+  Average:	0.0079 secs
+  Requests/sec:	79.9538
+  
+  Total data:	1171200 bytes
+  Size/request:	732 bytes
+
+Response time histogram:
+  0.006 [1]	|
+  0.007 [457]	|ΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûá
+  0.009 [989]	|ΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûá
+  0.010 [80]	|ΓûáΓûáΓûá
+  0.012 [30]	|Γûá
+  0.013 [3]	|
+  0.015 [0]	|
+  0.016 [0]	|
+  0.018 [0]	|
+  0.019 [17]	|Γûá
+  0.021 [23]	|Γûá
+
+
+Latency distribution:
+  10% in 0.0065 secs
+  25% in 0.0071 secs
+  50% in 0.0076 secs
+  75% in 0.0081 secs
+  90% in 0.0087 secs
+  95% in 0.0097 secs
+  99% in 0.0198 secs
+
+Details (average, fastest, slowest):
+  DNS+dialup:	0.0000 secs, 0.0056 secs, 0.0210 secs
+  DNS-lookup:	0.0000 secs, 0.0000 secs, 0.0012 secs
+  req write:	0.0000 secs, 0.0000 secs, 0.0008 secs
+  resp wait:	0.0073 secs, 0.0054 secs, 0.0206 secs
+  resp read:	0.0006 secs, 0.0001 secs, 0.0017 secs
+
+Status code distribution:
+  [200]	1600 responses
+
+
+

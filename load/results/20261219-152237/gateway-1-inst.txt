@@ -1,0 +1,52 @@
+# scenario:    gateway-1-inst
+# url:         http://gateway:10000/api/tables/orders/schema
+# started:     2026-12-19 15:24:05 -05:00
+# hey options: -z 20s -c 10 -q 8  (target 80 req/s)
+# note: PostgreSQL and Spark are shared; compare medians and p95, not single runs.
+
+
+Summary:
+  Total:	20.0120 secs
+  Slowest:	0.0214 secs
+  Fastest:	0.0063 secs
+  Average:	0.0083 secs
+  Requests/sec:	79.9519
+  
+  Total data:	1171200 bytes
+  Size/request:	732 bytes
+
+Response time histogram:
+  0.006 [1]	|
+  0.008 [593]	|ΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûá
+  0.009 [920]	|ΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûá
+  0.011 [25]	|Γûá
+  0.012 [16]	|Γûá
+  0.014 [5]	|
+  0.015 [0]	|
+  0.017 [0]	|
+  0.018 [0]	|
+  0.020 [18]	|Γûá
+  0.021 [22]	|Γûá
+
+
+Latency distribution:
+  10% in 0.0069 secs
+  25% in 0.0076 secs
+  50% in 0.0080 secs
+  75% in 0.0085 secs
+  90% in 0.0089 secs
+  95% in 0.0094 secs
+  99% in 0.0202 secs
+
+Details (average, fastest, slowest):
+  DNS+dialup:	0.0000 secs, 0.0063 secs, 0.0214 secs
+  DNS-lookup:	0.0000 secs, 0.0000 secs, 0.0011 secs
+  req write:	0.0000 secs, 0.0000 secs, 0.0001 secs
+  resp wait:	0.0076 secs, 0.0058 secs, 0.0211 secs
+  resp read:	0.0006 secs, 0.0000 secs, 0.0014 secs
+
+Status code distribution:
+  [200]	1600 responses
+
+
+

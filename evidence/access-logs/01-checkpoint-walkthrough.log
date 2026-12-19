@@ -1,0 +1,7 @@
+# End-of-week-1 checkpoint: one request (x-request-id: walkthrough-001)
+# client -> gateway :10000 -> sidecar1 :15001 -> app 127.0.0.1:8000 -> PostgreSQL
+# Captured 2026-12-19 with:
+#   curl.exe -s -H "x-request-id: walkthrough-001" http://localhost:10000/api/tables/customers/schema
+#   docker compose logs gateway sidecar1 | findstr walkthrough-001
+gateway-1   | {"response_code":200,"response_flags":"-","duration_ms":7,"path":"/api/tables/customers/schema","proxy":"gateway","start_time":"2026-12-19T19:22:46.092Z","upstream_cluster":"backend_cluster","method":"GET","request_id":"walkthrough-001","protocol":"HTTP/1.1","backend_instance":"instance-1","upstream_host":"172.19.0.7:15001"}
+sidecar1-1  | {"duration_ms":7,"method":"GET","path":"/api/tables/customers/schema","request_id":"walkthrough-001","response_flags":"-","sidecar":"instance-1","response_code":200,"upstream_service_time_ms":"6","start_time":"2026-12-19T19:22:46.093Z","upstream_host":"127.0.0.1:8000"}

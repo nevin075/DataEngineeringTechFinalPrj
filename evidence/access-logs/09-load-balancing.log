@@ -1,0 +1,41 @@
+# Round-robin load balancing across two instances (X-Backend-Instance)
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+request 1 -> instance-1
+request 2 -> instance-2
+request 3 -> instance-1
+request 4 -> instance-1
+request 5 -> instance-2
+request 6 -> instance-1
+request 7 -> instance-2
+request 8 -> instance-1
+request 9 -> instance-2
+request 10 -> instance-1
+
+instance-1: 6 of 10
+instance-2: 4 of 10
+
+## access log lines (gateway and sidecars)
+
+sidecar1-1  | {"duration_ms":1,"upstream_host":"127.0.0.1:8000","response_code":200,"upstream_service_time_ms":"1","sidecar":"instance-1","start_time":"2026-12-19T20:20:23.704Z","request_id":"evidence-lb-1","response_flags":"-","method":"GET","path":"/api/tables"}
+sidecar1-1  | {"response_flags":"-","path":"/api/tables","upstream_service_time_ms":"1","request_id":"evidence-lb-3","sidecar":"instance-1","response_code":200,"method":"GET","upstream_host":"127.0.0.1:8000","duration_ms":1,"start_time":"2026-12-19T20:20:23.780Z"}
+sidecar1-1  | {"duration_ms":1,"upstream_service_time_ms":"1","start_time":"2026-12-19T20:20:23.820Z","path":"/api/tables","upstream_host":"127.0.0.1:8000","response_code":200,"request_id":"evidence-lb-4","response_flags":"-","method":"GET","sidecar":"instance-1"}
+sidecar1-1  | {"path":"/api/tables","duration_ms":1,"start_time":"2026-12-19T20:20:23.972Z","response_code":200,"method":"GET","upstream_service_time_ms":"1","response_flags":"-","request_id":"evidence-lb-6","upstream_host":"127.0.0.1:8000","sidecar":"instance-1"}
+sidecar1-1  | {"sidecar":"instance-1","upstream_service_time_ms":"1","upstream_host":"127.0.0.1:8000","start_time":"2026-12-19T20:20:24.028Z","method":"GET","path":"/api/tables","duration_ms":1,"request_id":"evidence-lb-8","response_flags":"-","response_code":200}
+sidecar1-1  | {"upstream_host":"127.0.0.1:8000","method":"GET","response_code":200,"start_time":"2026-12-19T20:20:24.071Z","response_flags":"-","request_id":"evidence-lb-10","upstream_service_time_ms":"1","duration_ms":1,"sidecar":"instance-1","path":"/api/tables"}
+sidecar2-1  | {"upstream_service_time_ms":"1","sidecar":"instance-2","request_id":"evidence-lb-2","duration_ms":1,"response_flags":"-","path":"/api/tables","method":"GET","response_code":200,"start_time":"2026-12-19T20:20:23.758Z","upstream_host":"127.0.0.1:8001"}
+sidecar2-1  | {"start_time":"2026-12-19T20:20:23.949Z","response_flags":"-","method":"GET","duration_ms":1,"upstream_host":"127.0.0.1:8001","path":"/api/tables","response_code":200,"sidecar":"instance-2","request_id":"evidence-lb-5","upstream_service_time_ms":"1"}
+sidecar2-1  | {"method":"GET","response_code":200,"response_flags":"-","request_id":"evidence-lb-7","path":"/api/tables","sidecar":"instance-2","upstream_service_time_ms":"1","upstream_host":"127.0.0.1:8001","start_time":"2026-12-19T20:20:24.005Z","duration_ms":1}
+sidecar2-1  | {"duration_ms":1,"response_code":200,"sidecar":"instance-2","request_id":"evidence-lb-9","response_flags":"-","upstream_host":"127.0.0.1:8001","path":"/api/tables","start_time":"2026-12-19T20:20:24.050Z","upstream_service_time_ms":"1","method":"GET"}
+gateway-1   | {"response_flags":"-","request_id":"evidence-lb-1","attempts":1,"path":"/api/tables","protocol":"HTTP/1.1","backend_instance":"instance-1","proxy":"gateway","method":"GET","duration_ms":2,"upstream_host":"172.19.0.7:15001","upstream_cluster":"backend_cluster","start_time":"2026-12-19T20:20:23.704Z","response_code":200}
+gateway-1   | {"attempts":1,"protocol":"HTTP/1.1","duration_ms":2,"backend_instance":"instance-2","request_id":"evidence-lb-2","start_time":"2026-12-19T20:20:23.758Z","upstream_host":"172.19.0.9:15002","path":"/api/tables","response_flags":"-","method":"GET","proxy":"gateway","response_code":200,"upstream_cluster":"backend_cluster"}
+gateway-1   | {"proxy":"gateway","start_time":"2026-12-19T20:20:23.780Z","backend_instance":"instance-1","duration_ms":1,"upstream_cluster":"backend_cluster","path":"/api/tables","response_flags":"-","upstream_host":"172.19.0.7:15001","response_code":200,"request_id":"evidence-lb-3","protocol":"HTTP/1.1","method":"GET","attempts":1}
+gateway-1   | {"response_flags":"-","upstream_cluster":"backend_cluster","duration_ms":1,"path":"/api/tables","upstream_host":"172.19.0.7:15001","method":"GET","proxy":"gateway","response_code":200,"start_time":"2026-12-19T20:20:23.820Z","backend_instance":"instance-1","request_id":"evidence-lb-4","protocol":"HTTP/1.1","attempts":1}
+gateway-1   | {"attempts":1,"protocol":"HTTP/1.1","response_flags":"-","start_time":"2026-12-19T20:20:23.949Z","backend_instance":"instance-2","proxy":"gateway","request_id":"evidence-lb-5","upstream_cluster":"backend_cluster","upstream_host":"172.19.0.9:15002","method":"GET","response_code":200,"path":"/api/tables","duration_ms":1}
+gateway-1   | {"attempts":1,"duration_ms":1,"response_flags":"-","start_time":"2026-12-19T20:20:23.972Z","upstream_host":"172.19.0.7:15001","backend_instance":"instance-1","request_id":"evidence-lb-6","path":"/api/tables","proxy":"gateway","response_code":200,"method":"GET","upstream_cluster":"backend_cluster","protocol":"HTTP/1.1"}
+gateway-1   | {"protocol":"HTTP/1.1","proxy":"gateway","request_id":"evidence-lb-7","attempts":1,"backend_instance":"instance-2","response_flags":"-","response_code":200,"duration_ms":1,"upstream_cluster":"backend_cluster","start_time":"2026-12-19T20:20:24.005Z","path":"/api/tables","upstream_host":"172.19.0.9:15002","method":"GET"}
+gateway-1   | {"backend_instance":"instance-1","method":"GET","attempts":1,"proxy":"gateway","response_code":200,"duration_ms":1,"upstream_cluster":"backend_cluster","start_time":"2026-12-19T20:20:24.028Z","path":"/api/tables","upstream_host":"172.19.0.7:15001","response_flags":"-","protocol":"HTTP/1.1","request_id":"evidence-lb-8"}
+gateway-1   | {"request_id":"evidence-lb-9","response_code":200,"protocol":"HTTP/1.1","start_time":"2026-12-19T20:20:24.049Z","attempts":1,"duration_ms":1,"upstream_cluster":"backend_cluster","proxy":"gateway","path":"/api/tables","upstream_host":"172.19.0.9:15002","backend_instance":"instance-2","response_flags":"-","method":"GET"}
+gateway-1   | {"start_time":"2026-12-19T20:20:24.071Z","attempts":1,"protocol":"HTTP/1.1","response_code":200,"duration_ms":1,"upstream_host":"172.19.0.7:15001","upstream_cluster":"backend_cluster","path":"/api/tables","backend_instance":"instance-1","method":"GET","request_id":"evidence-lb-10","response_flags":"-","proxy":"gateway"}

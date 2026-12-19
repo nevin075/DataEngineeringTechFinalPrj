@@ -1,0 +1,52 @@
+# Spark jobs: status lookups routed to the instance that owns each job
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+submitted instance-2-a3ddc4d3
+submitted instance-1-31c5745a
+submitted instance-2-bef2bea8
+submitted instance-2-e57d221d
+> GET http://localhost:10000/api/spark/jobs/instance-2-a3ddc4d3   (x-request-id: evidence-job-status-instance-2-a3ddc4d3, took 0.04 s)
+  HTTP/1.1 200 OK
+  content-type: application/json
+  x-backend-instance: instance-2
+  x-envoy-attempt-count: 1
+  {"job_id":"instance-2-a3ddc4d3","job_type":"sum_range","size":1000000,"status":"succeeded","instance":"instance-2","submitted_at":"2026-12-19T20:20:24+00:00","started_at":"2026-12-19T20:20:24+00:00","finished_at":"2026-12-19T20:20:24+00:00","duration_seconds":0.2,"result":499999500000,"error":null}
+> GET http://localhost:10000/api/spark/jobs/instance-1-31c5745a   (x-request-id: evidence-job-status-instance-1-31c5745a, took 0.02 s)
+  HTTP/1.1 200 OK
+  content-type: application/json
+  x-backend-instance: instance-1
+  x-envoy-attempt-count: 1
+  {"job_id":"instance-1-31c5745a","job_type":"sum_range","size":1000000,"status":"succeeded","instance":"instance-1","submitted_at":"2026-12-19T20:20:24+00:00","started_at":"2026-12-19T20:20:24+00:00","finished_at":"2026-12-19T20:20:24+00:00","duration_seconds":0.22,"result":499999500000,"error":null}
+> GET http://localhost:10000/api/spark/jobs/instance-2-bef2bea8   (x-request-id: evidence-job-status-instance-2-bef2bea8, took 0.02 s)
+  HTTP/1.1 200 OK
+  content-type: application/json
+  x-backend-instance: instance-2
+  x-envoy-attempt-count: 1
+  {"job_id":"instance-2-bef2bea8","job_type":"sum_range","size":1000000,"status":"succeeded","instance":"instance-2","submitted_at":"2026-12-19T20:20:24+00:00","started_at":"2026-12-19T20:20:24+00:00","finished_at":"2026-12-19T20:20:24+00:00","duration_seconds":0.15,"result":499999500000,"error":null}
+> GET http://localhost:10000/api/spark/jobs/instance-2-e57d221d   (x-request-id: evidence-job-status-instance-2-e57d221d, took 0.02 s)
+  HTTP/1.1 200 OK
+  content-type: application/json
+  x-backend-instance: instance-2
+  x-envoy-attempt-count: 1
+  {"job_id":"instance-2-e57d221d","job_type":"sum_range","size":1000000,"status":"succeeded","instance":"instance-2","submitted_at":"2026-12-19T20:20:24+00:00","started_at":"2026-12-19T20:20:24+00:00","finished_at":"2026-12-19T20:20:24+00:00","duration_seconds":0.13,"result":499999500000,"error":null}
+
+## access log lines (gateway and sidecars)
+
+sidecar1-1  | {"start_time":"2026-12-19T20:20:24.149Z","response_flags":"-","request_id":"evidence-job-submit-2","path":"/api/spark/jobs","response_code":202,"upstream_host":"127.0.0.1:8000","sidecar":"instance-1","upstream_service_time_ms":"1","duration_ms":1,"method":"POST"}
+sidecar1-1  | {"upstream_service_time_ms":"1","path":"/api/spark/jobs/instance-1-31c5745a","duration_ms":1,"response_flags":"-","request_id":"evidence-job-status-instance-1-31c5745a","method":"GET","start_time":"2026-12-19T20:20:44.284Z","sidecar":"instance-1","upstream_host":"127.0.0.1:8000","response_code":200}
+sidecar2-1  | {"start_time":"2026-12-19T20:20:24.109Z","sidecar":"instance-2","method":"POST","response_flags":"-","path":"/api/spark/jobs","upstream_service_time_ms":"1","request_id":"evidence-job-submit-1","upstream_host":"127.0.0.1:8001","response_code":202,"duration_ms":1}
+sidecar2-1  | {"request_id":"evidence-job-submit-3","start_time":"2026-12-19T20:20:24.181Z","upstream_host":"127.0.0.1:8001","path":"/api/spark/jobs","response_code":202,"method":"POST","duration_ms":1,"response_flags":"-","sidecar":"instance-2","upstream_service_time_ms":"1"}
+sidecar2-1  | {"response_code":202,"response_flags":"-","start_time":"2026-12-19T20:20:24.215Z","duration_ms":1,"sidecar":"instance-2","upstream_host":"127.0.0.1:8001","request_id":"evidence-job-submit-4","path":"/api/spark/jobs","method":"POST","upstream_service_time_ms":"1"}
+sidecar2-1  | {"response_flags":"-","request_id":"evidence-job-status-instance-2-a3ddc4d3","path":"/api/spark/jobs/instance-2-a3ddc4d3","upstream_service_time_ms":"1","duration_ms":1,"sidecar":"instance-2","start_time":"2026-12-19T20:20:44.261Z","response_code":200,"method":"GET","upstream_host":"127.0.0.1:8001"}
+sidecar2-1  | {"upstream_host":"127.0.0.1:8001","request_id":"evidence-job-status-instance-2-bef2bea8","response_flags":"-","upstream_service_time_ms":"1","start_time":"2026-12-19T20:20:44.306Z","method":"GET","sidecar":"instance-2","path":"/api/spark/jobs/instance-2-bef2bea8","duration_ms":1,"response_code":200}
+sidecar2-1  | {"request_id":"evidence-job-status-instance-2-e57d221d","duration_ms":0,"sidecar":"instance-2","upstream_host":"127.0.0.1:8001","response_flags":"-","path":"/api/spark/jobs/instance-2-e57d221d","start_time":"2026-12-19T20:20:44.328Z","upstream_service_time_ms":"0","response_code":200,"method":"GET"}
+gateway-1   | {"proxy":"gateway","request_id":"evidence-job-submit-1","path":"/api/spark/jobs","start_time":"2026-12-19T20:20:24.108Z","backend_instance":"instance-2","attempts":1,"duration_ms":1,"method":"POST","protocol":"HTTP/1.1","upstream_host":"172.19.0.9:15002","response_flags":"-","upstream_cluster":"backend_cluster","response_code":202}
+gateway-1   | {"request_id":"evidence-job-submit-2","backend_instance":"instance-1","start_time":"2026-12-19T20:20:24.149Z","proxy":"gateway","attempts":1,"response_flags":"-","protocol":"HTTP/1.1","upstream_host":"172.19.0.7:15001","upstream_cluster":"backend_cluster","method":"POST","response_code":202,"path":"/api/spark/jobs","duration_ms":2}
+gateway-1   | {"response_flags":"-","start_time":"2026-12-19T20:20:24.181Z","attempts":1,"upstream_cluster":"backend_cluster","upstream_host":"172.19.0.9:15002","method":"POST","path":"/api/spark/jobs","duration_ms":2,"proxy":"gateway","request_id":"evidence-job-submit-3","backend_instance":"instance-2","protocol":"HTTP/1.1","response_code":202}
+gateway-1   | {"request_id":"evidence-job-submit-4","start_time":"2026-12-19T20:20:24.215Z","upstream_cluster":"backend_cluster","response_code":202,"response_flags":"-","protocol":"HTTP/1.1","proxy":"gateway","duration_ms":2,"upstream_host":"172.19.0.9:15002","path":"/api/spark/jobs","attempts":1,"backend_instance":"instance-2","method":"POST"}
+gateway-1   | {"request_id":"evidence-job-status-instance-2-a3ddc4d3","attempts":1,"response_code":200,"start_time":"2026-12-19T20:20:44.260Z","protocol":"HTTP/1.1","response_flags":"-","method":"GET","upstream_host":"172.19.0.9:15002","duration_ms":1,"proxy":"gateway","backend_instance":"instance-2","upstream_cluster":"instance2_cluster","path":"/api/spark/jobs/instance-2-a3ddc4d3"}
+gateway-1   | {"upstream_cluster":"instance1_cluster","start_time":"2026-12-19T20:20:44.283Z","method":"GET","response_code":200,"request_id":"evidence-job-status-instance-1-31c5745a","path":"/api/spark/jobs/instance-1-31c5745a","duration_ms":1,"attempts":1,"upstream_host":"172.19.0.7:15001","protocol":"HTTP/1.1","proxy":"gateway","backend_instance":"instance-1","response_flags":"-"}
+gateway-1   | {"backend_instance":"instance-2","attempts":1,"duration_ms":1,"request_id":"evidence-job-status-instance-2-bef2bea8","response_flags":"-","start_time":"2026-12-19T20:20:44.306Z","response_code":200,"proxy":"gateway","path":"/api/spark/jobs/instance-2-bef2bea8","upstream_host":"172.19.0.9:15002","upstream_cluster":"instance2_cluster","method":"GET","protocol":"HTTP/1.1"}
+gateway-1   | {"response_flags":"-","request_id":"evidence-job-status-instance-2-e57d221d","response_code":200,"protocol":"HTTP/1.1","start_time":"2026-12-19T20:20:44.328Z","proxy":"gateway","attempts":1,"upstream_host":"172.19.0.9:15002","path":"/api/spark/jobs/instance-2-e57d221d","backend_instance":"instance-2","method":"GET","duration_ms":1,"upstream_cluster":"instance2_cluster"}

@@ -1,0 +1,25 @@
+# Section 8.3: proving the sidecar is in the path
+# captured 2026-12-19 15:21:59 -05:00
+
+## Proof 1: through both proxies (gateway :10000)
+> GET http://localhost:10000/api/tables   (x-request-id: evidence-proof1, took 0.03 s)
+  HTTP/1.1 200 OK
+  content-type: application/json
+  x-backend-instance: instance-2
+  x-envoy-attempt-count: 1
+  {"schema":"public","count":5,"tables":["customers","etl_audit","order_items","orders","products"]}
+
+## Proof 2: through the sidecar only (:15001)
+> GET http://localhost:15001/api/tables   (x-request-id: evidence-proof2, took 0.03 s)
+  HTTP/1.1 200 OK
+  content-type: application/json
+  x-backend-instance: instance-1
+  {"schema":"public","count":5,"tables":["customers","etl_audit","order_items","orders","products"]}
+
+## Proof 3: the app port is unreachable from outside (bound to 127.0.0.1 inside the container, not published)
+> curl http://172.21.160.1:8000/api/tables  ->  HTTP code 000 (000 = could not connect)
+> curl http://localhost:8000/api/tables  ->  HTTP code 000 (000 = could not connect)
+
+## Proof 4: app stopped, sidecar running -> gateway 503, /clusters unhealthy
+See access-logs\14-dead-backend.log and clusters-output\02-unhealthy.txt / 03-recovered.txt.
+Unhealthy after 1.6 s (instance 1) and 2.1 s (instance 2); healthy again after 10.7 s and 6.9 s.

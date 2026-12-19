@@ -1,0 +1,19 @@
+# Apps restarted: instance 1 healthy after 10.7 s, instance 2 after 6.9 s
+# captured 2026-12-19 15:21:59 -05:00
+
+backend_cluster::172.19.0.7:15001::cx_active::0
+backend_cluster::172.19.0.7:15001::rq_active::0
+backend_cluster::172.19.0.7:15001::rq_error::10
+backend_cluster::172.19.0.7:15001::rq_success::360
+backend_cluster::172.19.0.7:15001::rq_total::370
+backend_cluster::172.19.0.7:15001::hostname::sidecar1
+backend_cluster::172.19.0.7:15001::health_flags::healthy
+backend_cluster::172.19.0.7:15001::success_rate::-1
+backend_cluster::172.19.0.9:15002::cx_active::0
+backend_cluster::172.19.0.9:15002::rq_active::0
+backend_cluster::172.19.0.9:15002::rq_error::18
+backend_cluster::172.19.0.9:15002::rq_success::222
+backend_cluster::172.19.0.9:15002::rq_total::231
+backend_cluster::172.19.0.9:15002::hostname::sidecar2
+backend_cluster::172.19.0.9:15002::health_flags::healthy
+backend_cluster::172.19.0.9:15002::success_rate::-1

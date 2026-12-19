@@ -1,0 +1,65 @@
+# Circuit breaker: max_connections 50 + max_pending_requests 25; overflow gets 503 at once (flag UO)
+# captured 2026-12-19 15:22:12 -05:00
+
+## requests and responses
+
+> hey -n 100 -c 100 "http://gateway:10000/api/slow?seconds=3"
+
+Summary:
+  Total:	12.0137 secs
+  Slowest:	12.0121 secs
+  Fastest:	0.0286 secs
+  Average:	3.4063 secs
+  Requests/sec:	8.3238
+  
+  Total data:	5400 bytes
+  Size/request:	54 bytes
+
+Response time histogram:
+  0.029 [1]	|Γûá
+  1.227 [24]	|ΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûá
+  2.425 [0]	|
+  3.624 [50]	|ΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûá
+  4.822 [0]	|
+  6.020 [16]	|ΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûáΓûá
+  7.219 [0]	|
+  8.417 [0]	|
+  9.615 [5]	|ΓûáΓûáΓûáΓûá
+  10.814 [0]	|
+  12.012 [4]	|ΓûáΓûáΓûá
+
+
+Latency distribution:
+  10% in 0.0297 secs
+  25% in 3.0039 secs
+  50% in 3.0114 secs
+  75% in 6.0048 secs
+  90% in 6.0152 secs
+  95% in 9.0107 secs
+  99% in 12.0121 secs
+
+Details (average, fastest, slowest):
+  DNS+dialup:	0.0119 secs, 0.0286 secs, 12.0121 secs
+  DNS-lookup:	0.0093 secs, 0.0001 secs, 0.0288 secs
+  req write:	0.0003 secs, 0.0000 secs, 0.0045 secs
+  resp wait:	3.3917 secs, 0.0002 secs, 11.9835 secs
+  resp read:	0.0005 secs, 0.0000 secs, 0.0014 secs
+
+Status code distribution:
+  [200]	75 responses
+  [503]	25 responses
+
+
+
+
+## log line counts
+
+   75 x gateway-1  status=200  flags=-
+   38 x sidecar2-1  status=200  flags=-
+   37 x sidecar1-1  status=200  flags=-
+   25 x gateway-1  status=503  flags=UO
+
+## one sample line per response flag
+
+sidecar1-1  | {"upstream_host":"127.0.0.1:8000","upstream_service_time_ms":"3001","start_time":"2026-12-19T20:20:49.132Z","response_flags":"-","duration_ms":3002,"method":"GET","sidecar":"instance-1","response_code":200,"path":"/api/slow?seconds=3","request_id":"evidence-circuit-breaker"}
+gateway-1   | {"response_code":503,"request_id":"evidence-circuit-breaker","upstream_host":null,"start_time":"2026-12-19T20:20:49.160Z","method":"GET","proxy":"gateway","protocol":"HTTP/1.1","path":"/api/slow?seconds=3","attempts":1,"backend_instance":null,"upstream_cluster":"backend_cluster","duration_ms":0,"response_flags":"UO"}
