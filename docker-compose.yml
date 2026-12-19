@@ -1,0 +1,56 @@
+# DATA 430 Project 4: Envoy API gateway and sidecars in front of the Data API.
+#
+# Uses the PostgreSQL and Spark cluster from Project 2, which must already be
+# running:   (in the Project 2 folder)  docker compose up -d postgres spark-master spark-worker
+#
+#   docker compose build     # first time, and after changing service/ code
+#   docker compose up -d     # start the stack
+#
+# All credentials come from .env (copy .env.example -> .env).
+
+# Every service joins Project 2's network, so "postgres" and "spark-master"
+# resolve by name, exactly as they do for the Project 2 containers.
+networks:
+  default:
+    name: data430-project2_default
+    external: true
+
+x-envoy: &envoy
+  image: envoyproxy/envoy:v1.31-latest
+  restart: unless-stopped
+
+x-backend-env: &backend-env
+  POSTGRES_DSN: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${WAREHOUSE_DB}
+  POSTGRES_SCHEMA: ${POSTGRES_SCHEMA:-public}
+  SPARK_MASTER_URL: ${SPARK_MASTER_URL:-spark://spark-master:7077}
+  SPARK_MASTER_UI: http://spark-master:8080
+
+services:
+  # ---------------------------------------------------------------- instance 1
+  # The sidecar owns the network identity. Its admin port is published on the
+  # host's loopback only: the admin interface has no authentication.
+  sidecar1:
+    <<: *envoy
+    hostname: sidecar1
+    command: ["-c", "/etc/envoy/sidecar.yaml"]
+    volumes:
+      - ./envoy/sidecar-1.yaml:/etc/envoy/sidecar.yaml:ro
+    ports:
+      - "127.0.0.1:15001:15001"   # sidecar only, for the Section 8.3 proofs
+      - "127.0.0.1:9902:9902"     # admin
+
+  # Shares sidecar1's network namespace, so the app's 127.0.0.1:8000 is
+  # reachable from the sidecar and from nothing else. No ports are published.
+  backend1:
+    build: ./service
+    image: data430-prj4-data-api:latest
+    network_mode: "service:sidecar1"
+    environment:
+      <<: *backend-env
+      BACKEND_INSTANCE: instance-1
+      PORT: "8000"
+      # Spark executors connect back to the driver by this name.
+      SPARK_DRIVER_HOST: sidecar1
+    depends_on:
+      - sidecar1
+    restart: unless-stopped
