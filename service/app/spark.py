@@ -12,6 +12,7 @@ import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from typing import Optional
 
 from app.config import settings
 
@@ -139,7 +140,7 @@ def submit_job(job_type: str, size: int) -> dict:
     return dict(job)
 
 
-def get_job(job_id: str) -> dict | None:
+def get_job(job_id: str) -> Optional[dict]:
     """Return a copy of a job's record, or None if this instance never saw it."""
     with _jobs_lock:
         job = _jobs.get(job_id)

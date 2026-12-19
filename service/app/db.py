@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import re
+from typing import Optional
 
 import asyncpg
 
@@ -10,7 +11,7 @@ from app.config import settings
 
 log = logging.getLogger("data_api.db")
 
-_pool: asyncpg.Pool | None = None
+_pool: Optional[asyncpg.Pool] = None
 _pool_lock = asyncio.Lock()
 
 # Words that must never appear in a query sent to /api/query. The read-only
