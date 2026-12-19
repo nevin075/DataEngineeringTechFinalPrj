@@ -21,3 +21,6 @@ derby.log
 .vscode/
 .idea/
 .DS_Store
+
+# Personal notes, not part of the submission
+docs/DEMO_SCRIPT.md
