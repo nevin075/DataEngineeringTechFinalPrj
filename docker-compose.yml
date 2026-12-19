@@ -39,6 +39,7 @@ services:
       - "127.0.0.1:9901:9901"     # admin
     depends_on:
       - sidecar1
+      - sidecar2
 
   # ---------------------------------------------------------------- instance 1
   # The sidecar owns the network identity. Its admin port is published on the
@@ -67,4 +68,30 @@ services:
       SPARK_DRIVER_HOST: sidecar1
     depends_on:
       - sidecar1
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- instance 2
+  # Same image and settings as instance 1; only the values that must differ
+  # (ports, instance name, driver host) change.
+  sidecar2:
+    <<: *envoy
+    hostname: sidecar2
+    command: ["-c", "/etc/envoy/sidecar.yaml"]
+    volumes:
+      - ./envoy/sidecar-2.yaml:/etc/envoy/sidecar.yaml:ro
+    ports:
+      - "127.0.0.1:15002:15002"
+      - "127.0.0.1:9903:9903"
+
+  backend2:
+    image: data430-prj4-data-api:latest
+    network_mode: "service:sidecar2"
+    environment:
+      <<: *backend-env
+      BACKEND_INSTANCE: instance-2
+      PORT: "8001"
+      SPARK_DRIVER_HOST: sidecar2
+    depends_on:
+      - sidecar2
+      - backend1   # backend1 builds the shared image
     restart: unless-stopped

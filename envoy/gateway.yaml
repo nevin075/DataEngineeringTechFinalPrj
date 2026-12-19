@@ -3,11 +3,15 @@
 #
 #   client listener  0.0.0.0:10000  <- the only port clients use
 #   admin            0.0.0.0:9901   (published to the host on 127.0.0.1 only)
-#   upstreams        the sidecars (sidecar1:15001), never the app ports
+#   upstreams        the sidecars (sidecar1:15001, sidecar2:15002), never the
+#                    application ports
 #
 # The four building blocks of every Envoy config, in this file:
 #   listener (edge_listener) -> filter chain (HTTP connection manager + HTTP
 #   filters) -> route (edge_routes) -> cluster (backend_cluster)
+#
+# Request path through the HTTP filters, in order:
+#   local_ratelimit (may answer 429) -> router (picks a route and a cluster)
 # ============================================================================
 
 admin:
@@ -45,9 +49,30 @@ static_resources:
                           duration_ms: "%DURATION%"
                           upstream_host: "%UPSTREAM_HOST%"
                           upstream_cluster: "%UPSTREAM_CLUSTER%"
+                          # How many times the router tried (1 = no retry).
+                          attempts: "%UPSTREAM_REQUEST_ATTEMPT_COUNT%"
                           request_id: "%REQ(X-REQUEST-ID)%"
                           backend_instance: "%RESP(X-BACKEND-INSTANCE)%"
                 http_filters:
+                  # Token bucket shared by all clients: 100 requests, refilled
+                  # to 100 every second. Over the limit, Envoy answers 429
+                  # itself and the request never reaches a backend.
+                  - name: envoy.filters.http.local_ratelimit
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                      stat_prefix: edge_rate_limiter
+                      token_bucket:
+                        max_tokens: 100
+                        tokens_per_fill: 100
+                        fill_interval: 1s
+                      filter_enabled:
+                        default_value: { numerator: 100, denominator: HUNDRED }
+                      filter_enforced:
+                        default_value: { numerator: 100, denominator: HUNDRED }
+                      # Lets a client tell a rate-limit 429 from an app 429.
+                      response_headers_to_add:
+                        - append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                          header: { key: x-local-rate-limit, value: "true" }
                   # The router must be the last filter: filters run in order.
                   - name: envoy.filters.http.router
                     typed_config:
@@ -57,39 +82,103 @@ static_resources:
                   virtual_hosts:
                     - name: data_api
                       domains: ["*"]
+                      # Adds x-envoy-attempt-count to responses, so a client
+                      # can see how many tries a request took.
+                      include_attempt_count_in_response: true
                       routes:
+                        # Bonus: a maintenance page served by Envoy alone,
+                        # with no backend involved.
+                        - match: { path: "/maintenance" }
+                          direct_response:
+                            status: 503
+                            body:
+                              inline_string: "{\"status\":\"maintenance\",\"detail\":\"The Data API is down for planned maintenance.\"}\n"
+                          response_headers_to_add:
+                            - header: { key: content-type, value: application/json }
+
+                        # Job status lives in the memory of the instance that
+                        # ran the job, and the job id starts with that
+                        # instance's name. Round robin would send half of
+                        # these lookups to the wrong instance (404), so they
+                        # are routed to the owning instance by prefix.
+                        - match: { prefix: "/api/spark/jobs/instance-1-" }
+                          route:
+                            cluster: instance1_cluster
+                            timeout: 10s
+                        - match: { prefix: "/api/spark/jobs/instance-2-" }
+                          route:
+                            cluster: instance2_cluster
+                            timeout: 10s
+
                         # Spark submissions can be slow, so they get 120s.
+                        # NO retry policy: a POST that starts a job is not
+                        # idempotent, and a retry after a timeout could run
+                        # the same job twice.
                         - match: { prefix: "/api/spark/jobs" }
                           route:
                             cluster: backend_cluster
                             timeout: 120s
-                        # Envoy's health checks don't pass through here, but
-                        # people do check /health by hand; it should be quick.
+
+                        # Manual health check; it should answer quickly.
                         - match: { path: "/health" }
                           route:
                             cluster: backend_cluster
                             timeout: 5s
-                        # Every other API call. 15s covers a large /api/query
-                        # and lets /api/slow?seconds=20 show a gateway timeout.
+
+                        # Every other API call: reads, so retrying is safe.
                         - match: { prefix: "/api/" }
                           route:
                             cluster: backend_cluster
+                            # Overall budget for the request, retries included.
                             timeout: 15s
+                            retry_policy:
+                              # 5xx: the app or sidecar returned a server error
+                              #      (a 400 for a rejected query is NOT retried).
+                              # reset / connect-failure: the connection broke.
+                              retry_on: "5xx,reset,connect-failure"
+                              num_retries: 3
+                              # Each try gets 5s, so 3 slow tries fit within
+                              # the 15s overall timeout.
+                              per_try_timeout: 5s
+                              # Prefer a different instance on each retry.
+                              retry_host_predicate:
+                                - name: envoy.retry_host_predicates.previous_hosts
+                                  typed_config:
+                                    "@type": type.googleapis.com/envoy.extensions.retry.host.previous_hosts.v3.PreviousHostsPredicate
+                              host_selection_retry_max_attempts: 3
                         # Anything else matches no route: Envoy answers 404
                         # itself with response flag NR (no route).
 
   clusters:
     - name: backend_cluster
       connect_timeout: 2s
-      # Re-resolves the sidecar's Docker DNS name, so a restarted sidecar
+      # Re-resolves the sidecars' Docker DNS names, so a restarted sidecar
       # with a new IP is picked up.
       type: STRICT_DNS
       lb_policy: ROUND_ROBIN
+      # By default Envoy still sends traffic to unhealthy hosts once fewer than
+      # 50% are healthy ("panic mode"). 0 turns that off: with every instance
+      # down, clients get an immediate 503 "no healthy upstream" (flag UH)
+      # instead of retries against dead hosts.
+      common_lb_config:
+        healthy_panic_threshold: { value: 0 }
+      # Limits for the whole cluster (both instances together), sized for
+      # this backend: each instance is one uvicorn process with at most 10
+      # database connections, so 50 open connections is already far more
+      # than it can serve at once. Small enough to trip in the demo.
+      circuit_breakers:
+        thresholds:
+          - priority: DEFAULT
+            max_connections: 50        # open connections to the sidecars
+            max_pending_requests: 25   # requests waiting for a connection
+            max_requests: 100          # requests in flight at once
+            max_retries: 3             # retries in flight at once
       health_checks:
         # Goes through the sidecar to the app's /health, which checks
         # PostgreSQL and Spark. A failure anywhere on that path counts.
         - timeout: 2s
           interval: 5s
+          # Without this, Envoy checks only every 60s while no traffic flows.
           no_traffic_interval: 5s
           unhealthy_threshold: 3
           healthy_threshold: 2
@@ -102,3 +191,29 @@ static_resources:
               - endpoint:
                   address:
                     socket_address: { address: sidecar1, port_value: 15001 }
+              - endpoint:
+                  address:
+                    socket_address: { address: sidecar2, port_value: 15002 }
+
+    # Single-instance clusters, used only to route job-status lookups to the
+    # instance that owns the job.
+    - name: instance1_cluster
+      connect_timeout: 2s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: instance1_cluster
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: sidecar1, port_value: 15001 }
+    - name: instance2_cluster
+      connect_timeout: 2s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: instance2_cluster
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: sidecar2, port_value: 15002 }
